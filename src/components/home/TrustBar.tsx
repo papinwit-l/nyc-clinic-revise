@@ -2,13 +2,14 @@ import AwardsShelf from "@/components/shared/AwardsShelf";
 import { getAwards } from "@/data/awards";
 import { getHome } from "@/data/home";
 import TrustStats from "./TrustStats";
+import AwardBanner from "./AwardBanner";
 
 type Props = {
   locale: string;
 };
 
 export default async function TrustBar({ locale }: Props) {
-  const [awards, { stats }] = await Promise.all([getAwards(), getHome(locale)]);
+  const [awards, { stats, awardBanner }] = await Promise.all([getAwards(), getHome(locale)]);
   return (
     <section>
       {/* Stats strip — own client component: the count-up needs an
@@ -25,6 +26,15 @@ export default async function TrustBar({ locale }: Props) {
       <div className="bg-[var(--color-surface-white)] border-b border-[var(--color-border)]">
         <div className="max-w-[var(--container-max)] mx-auto px-6 py-10 sm:py-12">
           <AwardsShelf locale={locale} awards={awards} />
+
+          {/* Award photo from marketing, under the trophies. Optional —
+              set in WP: Home → Trust Bar. Same container width as the shelf
+              so it reads as part of this band, not a new section. */}
+          {awardBanner ? (
+            <div className="mt-10 sm:mt-12 max-w-[1200px] mx-auto">
+              <AwardBanner banner={awardBanner} />
+            </div>
+          ) : null}
         </div>
       </div>
     </section>

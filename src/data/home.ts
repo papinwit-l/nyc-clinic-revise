@@ -32,10 +32,29 @@ export type HomeAbout = {
   pillars: { title: string; desc: string }[];
 };
 
+/** One image with its intrinsic size (so it can be shown uncropped). */
+export type SizedImage = { url: string; width: number; height: number };
+
+/** Award photo under the trophies (Trust Bar, Home → Trust Bar in WP). */
+export type AwardBanner = {
+  desktop: SizedImage;
+  /** Phone version; absent = phones get the desktop image. */
+  mobile?: SizedImage;
+  alt: string;
+};
+
 export type HomeContent = {
   stats: TrustStat[];
   about: HomeAbout;
+  awardBanner?: AwardBanner;
 };
+
+function sized(v: unknown): SizedImage | undefined {
+  const o = v as { url?: unknown; width?: unknown; height?: unknown } | null;
+  if (!o || typeof o.url !== "string" || !o.url) return undefined;
+  const w = Number(o.width), h = Number(o.height);
+  return w > 0 && h > 0 ? { url: o.url, width: w, height: h } : undefined;
+}
 
 const builtInStats = (t: Dictionary["home"]["trust"], isTH: boolean): TrustStat[] => [
   { to: 20, suffix: "+", unit: isTH ? "ปี" : "yrs", label: t.experience },
@@ -72,9 +91,16 @@ export const getHome = cache(async (locale: string): Promise<HomeContent> => {
     };
   });
 
+  const bannerDesktop = sized(home.award_banner);
+  const bannerMobile = sized(home.award_banner_mobile);
+  const awardBanner: AwardBanner | undefined = bannerDesktop
+    ? { desktop: bannerDesktop, mobile: bannerMobile, alt: pick("award_banner_alt") }
+    : undefined;
+
   const a: HomeAbout = { ...t.about, pillars: [...t.about.pillars] };
   return {
     stats: wpStats,
+    awardBanner,
     about: {
       ...a,
       quote: pick("quote") || a.quote,

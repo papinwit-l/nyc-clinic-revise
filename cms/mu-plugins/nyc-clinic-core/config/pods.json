@@ -1912,6 +1912,58 @@
        "description": "",
        "required": "0",
        "text_max_length": "255"
+      },
+      {
+       "name": "award_banner",
+       "label": "Award banner (desktop)",
+       "type": "file",
+       "description": "Optional. Wide image under the trophies, e.g. 1920 × 640. Shows on the homepage AND every service page. Shown whole, never cropped. Empty: no banner.",
+       "required": "0",
+       "file_format_type": "single",
+       "file_uploader": "attachment",
+       "file_attachment_tab": "upload",
+       "file_type": "images",
+       "file_edit_title": "0",
+       "file_show_edit_link": "1",
+       "file_limit": "0",
+       "file_field_template": "rows",
+       "file_add_button": "Select image",
+       "file_modal_title": "Select image",
+       "file_modal_add_button": "Use image"
+      },
+      {
+       "name": "award_banner_mobile",
+       "label": "Award banner (mobile)",
+       "type": "file",
+       "description": "Optional. Taller version for phones, e.g. 1080 × 1080. Empty: phones get the desktop image.",
+       "required": "0",
+       "file_format_type": "single",
+       "file_uploader": "attachment",
+       "file_attachment_tab": "upload",
+       "file_type": "images",
+       "file_edit_title": "0",
+       "file_show_edit_link": "1",
+       "file_limit": "0",
+       "file_field_template": "rows",
+       "file_add_button": "Select image",
+       "file_modal_title": "Select image",
+       "file_modal_add_button": "Use image"
+      },
+      {
+       "name": "award_banner_alt_th",
+       "label": "Award banner — alt text (TH)",
+       "type": "text",
+       "description": "What the banner says, in words — Google can't read text inside images.",
+       "required": "0",
+       "text_max_length": "255"
+      },
+      {
+       "name": "award_banner_alt_en",
+       "label": "Award banner — alt text (EN)",
+       "type": "text",
+       "description": "",
+       "required": "0",
+       "text_max_length": "255"
       }
      ]
     },
