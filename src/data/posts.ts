@@ -28,6 +28,8 @@ type Languages = Lang | "both" | "";
 
 /** One article, both languages, as this module stores it. */
 type Source = {
+  /** WordPress post ID (0 for mock articles). */
+  id: number;
   slug: string;
   image: string;
   category: PostCategory;
@@ -54,6 +56,7 @@ const CATEGORY_BY_SLUG: Record<string, PostCategory> = {
 // ── WordPress ──────────────────────────────────────────────────────────────
 
 type WpPost = {
+  id: number;
   slug: string;
   date: string;
   featured_image: { url: string } | null;
@@ -68,13 +71,14 @@ type WpPost = {
 };
 
 const LIST_FIELDS =
-  "slug,date,featured_image,category_slug,languages,title_th,title_en,excerpt_th,excerpt_en";
+  "id,slug,date,featured_image,category_slug,languages,title_th,title_en,excerpt_th,excerpt_en";
 const FULL_FIELDS = `${LIST_FIELDS},content_th,content_en`;
 const PER_PAGE = 100;
 
 function fromWp(p: WpPost): Source {
   const text = (v: unknown) => (typeof v === "string" ? v.trim() : "");
   return {
+    id: p.id,
     slug: p.slug,
     image: p.featured_image?.url || FALLBACK_IMAGE,
     category: CATEGORY_BY_SLUG[p.category_slug] ?? "Guides",
@@ -123,6 +127,7 @@ function mockSources(): Source[] {
     const th = !!m.title_th && !!m.content_th;
     const en = !!m.title_en && !!m.content_en;
     return {
+      id: 0,
       slug: m.slug,
       image: m.image,
       category: m.category,
@@ -215,6 +220,22 @@ export async function getRelatedPosts(
     ...others.filter((s) => s.category !== current?.category),
   ];
   return ranked.slice(0, limit).map((s) => toCard(s, locale));
+}
+
+/**
+ * Articles by WordPress ID, in the order given — the "Read more articles"
+ * picked on a service. Unknown, unpublished or language-less IDs are skipped.
+ */
+export async function getPostsByIds(
+  locale: string,
+  ids: number[],
+): Promise<PostCard[]> {
+  if (!ids.length) return [];
+  const byId = new Map((await listSources()).map((s) => [s.id, s]));
+  return ids.flatMap((id) => {
+    const s = byId.get(id);
+    return s ? [toCard(s, locale)] : [];
+  });
 }
 
 /** Slugs to pre-render at build. Articles published later render on first visit. */

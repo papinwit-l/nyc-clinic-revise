@@ -63,6 +63,8 @@ type WpService = {
   cover_fit: string;
   cover_position: string;
   signature: boolean;
+  /** Pods relationship, REST response "id": post IDs in drag order. */
+  articles: (number | string)[] | number | string | null;
   facts: { label_th: string; label_en: string; value_th: string; value_en: string }[];
   showcase: { title_th: string; title_en: string; image: WpImage }[];
 } & Record<
@@ -72,7 +74,7 @@ type WpService = {
   Record<`${"points" | "good_for" | "benefits" | "areas"}_${Lang}`, string[] | null>;
 
 const FIELDS = [
-  "id,slug,parent,image,cover_fit,cover_position,signature,facts,showcase",
+  "id,slug,parent,image,cover_fit,cover_position,signature,articles,facts,showcase",
   ...["title", "desc", "summary", "intro", "points", "good_for", "benefits", "areas", "seo_title", "seo_desc"].flatMap(
     (f) => [`${f}_th`, `${f}_en`],
   ),
@@ -118,6 +120,10 @@ function fromWp(s: WpService, slugById: Map<number, string>): Source {
       })
       .filter((c) => c.title);
     if (showcase.length) detail.showcase = showcase;
+    const articleIds = (Array.isArray(s.articles) ? s.articles : s.articles ? [s.articles] : [])
+      .map(Number)
+      .filter((n) => Number.isInteger(n) && n > 0);
+    if (articleIds.length) detail.articleIds = articleIds;
 
     return {
       title: t("title"),

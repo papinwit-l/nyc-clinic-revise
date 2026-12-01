@@ -1131,6 +1131,26 @@
        "repeatable": "1",
        "repeatable_add_new_label": "Add line",
        "repeatable_format": "default"
+      },
+      {
+       "name": "articles",
+       "label": "Read more articles",
+       "type": "pick",
+       "description": "Blog articles linked under the intro as \"Read more\". Search by title, drag to order. The title shows in the page's language automatically. Empty: nothing shows.",
+       "required": "0",
+       "pick_object": "post_type",
+       "pick_val": "post",
+       "pick_format_type": "multi",
+       "pick_format_single": "autocomplete",
+       "pick_format_multi": "list",
+       "pick_allow_add_new": "0",
+       "pick_show_edit_link": "1",
+       "pick_show_view_link": "0",
+       "pick_limit": "0",
+       "pick_post_status": [
+        "publish"
+       ],
+       "rest_pick_response": "id"
       }
      ]
     },

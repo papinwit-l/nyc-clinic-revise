@@ -19,6 +19,11 @@ export type ServiceDetail = {
   benefits?: string[];
   /** Areas or variants treated — a short list, not prose. */
   areas?: string[];
+  /**
+   * Blog articles picked on the service ("Read more articles"), in the
+   * editor's order. WordPress post IDs; the page turns them into links.
+   */
+  articleIds?: number[];
   /** Service-specific FAQ. Distinct from the general /faq page. */
   faq?: { q: string; a: string }[];
   /**

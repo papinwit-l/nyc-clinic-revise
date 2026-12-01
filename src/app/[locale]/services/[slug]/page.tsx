@@ -27,6 +27,7 @@ import { getInstagramPosts } from "@/data/instagram";
 import GoogleReviews from "@/components/home/GoogleReviews";
 import { getGoogleReviews } from "@/data/google-reviews";
 import { getSiteSettings } from "@/data/site-settings";
+import { getPostsByIds } from "@/data/posts";
 
 /**
  * One service category.
@@ -75,7 +76,7 @@ export default async function ServiceDetailPage({
   if (!service) notFound();
 
   // const cases = await getCasesForService(locale, slug, 3);
-  const [cases, reveals, promos, igPosts, doctors, reviews, site, hero] =
+  const [cases, reveals, promos, igPosts, doctors, reviews, site, hero, articles] =
     await Promise.all([
       getCasesForService(locale, slug, 3),
       getRevealsForService(locale, slug),
@@ -85,6 +86,7 @@ export default async function ServiceDetailPage({
       getGoogleReviews(locale),
       getSiteSettings(),
       getHero(),
+      getPostsByIds(locale, service.detail?.articleIds ?? []),
     ]);
 
   const bodyFont = isTH ? "var(--font-thai-body)" : "var(--font-body)";
@@ -248,6 +250,55 @@ export default async function ServiceDetailPage({
                       </div>
                     ))}
                   </div>
+                ) : null}
+
+                {/* "Read more articles" picked on the service in WordPress.
+                    A short list of links, not cards — Dr. Jing wanted the
+                    depth in the article, not a longer service page. The
+                    title's font follows the ARTICLE's language (a Thai-only
+                    article on /en still sets in the Thai face). */}
+                {articles.length ? (
+                  <nav
+                    aria-label={t.services.detail.readMore}
+                    className="mt-10 pt-8 border-t border-[var(--color-accent-border)] max-w-[58ch]"
+                  >
+                    <p
+                      className={`text-[var(--color-text-subtle)] ${
+                        isTH ? "text-[0.85rem]" : "text-[11px] tracking-[0.18em] uppercase"
+                      }`}
+                      style={{ fontFamily: bodyFont }}
+                    >
+                      {t.services.detail.readMore}
+                    </p>
+                    <ul className="mt-3 space-y-2">
+                      {articles.map((a) => (
+                        <li key={a.slug}>
+                          <Link
+                            href={`/${locale}/blog/${a.slug}`}
+                            className="group inline-flex items-baseline gap-2.5 text-[var(--color-primary)] hover:text-[var(--color-accent)] transition-colors"
+                          >
+                            <span
+                              aria-hidden
+                              className="shrink-0 text-[var(--color-accent)] transition-transform duration-200 group-hover:translate-x-0.5"
+                            >
+                              &rarr;
+                            </span>
+                            <span
+                              className={`text-[1rem] underline decoration-[var(--color-accent-border)] underline-offset-4 group-hover:decoration-[var(--color-accent)] ${
+                                a.lang === "th" ? "leading-[1.9]" : "leading-[1.7]"
+                              }`}
+                              style={{
+                                fontFamily:
+                                  a.lang === "th" ? "var(--font-thai-body)" : "var(--font-body)",
+                              }}
+                            >
+                              {a.title}
+                            </span>
+                          </Link>
+                        </li>
+                      ))}
+                    </ul>
+                  </nav>
                 ) : null}
               </div>
 

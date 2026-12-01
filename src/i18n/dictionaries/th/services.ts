@@ -8,6 +8,7 @@ const services = {
   signature: "บริการเด่น",
   detail: {
     goodFor: "เหมาะกับใคร",
+    readMore: "อ่านเพิ่มเติม",
     benefits: "ข้อดี",
     faq: "คำถามที่พบบ่อย",
     faqLabel: "FAQ",
