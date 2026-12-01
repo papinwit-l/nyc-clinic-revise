@@ -18,6 +18,8 @@ export type PostCard = {
 };
 
 export type Post = PostCard & {
+  /** Cover width / height (0 = unknown, shown 16:9). */
+  imageRatio: number;
   /** HTML, as WordPress returns it in content.rendered. */
   content: string;
   readingMinutes: number;

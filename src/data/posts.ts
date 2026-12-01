@@ -32,6 +32,8 @@ type Source = {
   id: number;
   slug: string;
   image: string;
+  /** Cover width / height, so the article page shows it uncropped. 0 = unknown. */
+  imageRatio: number;
   category: PostCategory;
   date: string;
   languages: Languages;
@@ -59,7 +61,7 @@ type WpPost = {
   id: number;
   slug: string;
   date: string;
-  featured_image: { url: string } | null;
+  featured_image: { url: string; width?: number; height?: number } | null;
   category_slug: string;
   languages: Languages;
   title_th: string;
@@ -81,6 +83,10 @@ function fromWp(p: WpPost): Source {
     id: p.id,
     slug: p.slug,
     image: p.featured_image?.url || FALLBACK_IMAGE,
+    imageRatio:
+      p.featured_image?.width && p.featured_image?.height
+        ? p.featured_image.width / p.featured_image.height
+        : 0,
     category: CATEGORY_BY_SLUG[p.category_slug] ?? "Guides",
     // WP gives site-local time ("2026-10-06T10:00:00"); the date part is all we show.
     date: p.date.slice(0, 10),
@@ -130,6 +136,7 @@ function mockSources(): Source[] {
       id: 0,
       slug: m.slug,
       image: m.image,
+      imageRatio: 0,
       category: m.category,
       date: m.date,
       languages: th && en ? "both" : th ? "th" : en ? "en" : "",
@@ -169,7 +176,12 @@ function toCard(src: Source, locale: string): PostCard {
 function toPost(src: Source, locale: string): Post {
   const card = toCard(src, locale);
   const content = (card.lang === "en" ? src.content_en : src.content_th) ?? "";
-  return { ...card, content, readingMinutes: readingMinutes(content, card.lang) };
+  return {
+    ...card,
+    imageRatio: src.imageRatio,
+    content,
+    readingMinutes: readingMinutes(content, card.lang),
+  };
 }
 
 /** Thai has no word spaces, so count characters; English counts words. */

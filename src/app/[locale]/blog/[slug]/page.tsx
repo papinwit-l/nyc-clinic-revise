@@ -165,8 +165,13 @@ export default async function BlogPostPage({
             )}
           </div>
 
-          {/* Cover — full 16:9, never cropped: the banner has baked-in type */}
-          <div className="relative z-10 max-w-[960px] mx-auto mt-10 aspect-[16/9] bg-[var(--color-surface-dim)]">
+          {/* Cover — never cropped: banners have baked-in type. The frame
+              takes the image's own shape (16:9, 3:2, square…) from the upload;
+              16:9 only when WordPress didn't report a size. */}
+          <div
+            className="relative z-10 max-w-[960px] mx-auto mt-10 bg-[var(--color-surface-dim)]"
+            style={{ aspectRatio: post.imageRatio > 0 ? String(post.imageRatio) : "16 / 9" }}
+          >
             <Image
               src={post.image}
               alt={post.title}
