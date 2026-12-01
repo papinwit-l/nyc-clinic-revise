@@ -1,4 +1,4 @@
-import Image from "next/image";
+import ServiceCover from "@/components/shared/ServiceCover";
 import Link from "next/link";
 import type { PostCard } from "@/types/post";
 
@@ -8,7 +8,9 @@ import type { PostCard } from "@/types/post";
  *
  * The category badge sits UNDER the image, not over it. Marketing's covers are
  * finished 16:9 banners with the logo and headline baked in, so any overlay
- * lands on artwork. Same reason the image is never cropped to another ratio.
+ * lands on artwork. Same reason the image is never cropped: the frame stays
+ * 16:9 so the grid lines up, and a cover of another shape (3:2, square) is
+ * shown whole with a blurred copy filling the sides — "fit", as on services.
  *
  * Fonts follow `post.lang`, not the page locale: a Thai-only article shown on
  * /en is still Thai text.
@@ -57,12 +59,12 @@ export default function PostCardItem({
       }`}
     >
       <div className="relative aspect-[16/9] overflow-hidden bg-[var(--color-surface-dim)]">
-        <Image
+        <ServiceCover
           src={image}
           alt={title}
-          fill
+          fit="fit"
           priority={isLead}
-          className="object-cover transition-transform duration-500 group-hover:scale-[1.04]"
+          className="transition-transform duration-500 group-hover:scale-[1.04]"
           sizes={
             isLead
               ? "(max-width: 1024px) 100vw, 58vw"
