@@ -19,7 +19,7 @@ import PageHeaderEnhance from "@/components/shared/PageHeaderEnhance";
 import { getHero } from "@/data/hero";
 import TrustBar from "@/components/home/TrustBar";
 import PromotionsBanner from "@/components/home/PromotionsBanner";
-import { getActivePromotions } from "@/data/promotions";
+import { getActivePromotions, pickPromotionFor } from "@/data/promotions";
 import { getDoctors } from "@/data/doctors";
 import ServicesDoctor from "@/components/shared/ServicesDoctor";
 import InstagramFeed from "@/components/home/InstagramFeed";
@@ -572,7 +572,7 @@ export default async function ServiceDetailPage({
       <PromotionsBanner
         t={t.home.promotion}
         locale={locale}
-        data={promos[0] ?? null}
+        data={pickPromotionFor(promos, [slug, parent?.slug])}
         total={promos.length}
       />
 

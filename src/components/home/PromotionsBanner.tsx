@@ -5,6 +5,7 @@ import { LineIcon } from "@/components/shared/SocialIcons";
 import type { Dictionary } from "@/i18n/get-dictionary";
 import type { Promotion } from "@/types/promotion";
 import { sectionHeadings } from "@/i18n/section-headings";
+import ArtDirectedImage from "@/components/shared/ArtDirectedImage";
 
 type Props = {
   t: Dictionary["home"]["promotion"];
@@ -23,6 +24,31 @@ export default async function PromotionsBanner({
 }: Props) {
   if (!data) return null;
   const site = await getSiteSettings();
+
+  // Marketing's artwork (offer baked in — "Plain photo" unticked in WP):
+  // show it whole, desktop or phone version, and make the whole banner the
+  // LINE button. No text is drawn over it.
+  if (!data.textOverImage && data.image) {
+    const size = data.imageSize ?? { width: 1920, height: 1080 };
+    return (
+      <section>
+        <a
+          href={site.lineUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label={`${data.title} — ${t.cta} (LINE)`}
+          className="block"
+        >
+          <ArtDirectedImage
+            desktop={{ url: data.image, ...size }}
+            mobile={data.imageMobile}
+            alt={[data.title, data.offer].filter(Boolean).join(" ")}
+            sizes="100vw"
+          />
+        </a>
+      </section>
+    );
+  }
   // Validity is decided by the data layer (getActivePromotion), in Bangkok
   // time. The UTC comparison that was here hid a promo at 07:00 on its last
   // day.
@@ -38,9 +64,10 @@ export default async function PromotionsBanner({
 
   return (
     <section className="relative overflow-hidden">
-      {/* Background image — model left, text space right */}
+      {/* Plain photo ("Plain photo — draw text over it" ticked in WP), or
+          the built-in photo when none is set. Model left, text space right. */}
       <Image
-        src="/images/banner/promo-banner.png"
+        src={data.image || "/images/banner/promo-banner.png"}
         alt=""
         fill
         className="object-cover object-left"

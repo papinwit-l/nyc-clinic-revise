@@ -2,6 +2,7 @@ import { pageMeta } from "@/lib/seo";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { daysLeft, getActivePromotions } from "@/data/promotions";
+import { getServices } from "@/data/services";
 import { getDictionary } from "@/i18n/get-dictionary";
 import type { Locale } from "@/i18n/config";
 import { getSiteSettings } from "@/data/site-settings";
@@ -51,10 +52,15 @@ export default async function PromotionsPage({
 }) {
   const { locale } = await params;
   const site = await getSiteSettings();
-  const [t, promos] = await Promise.all([
+  const [t, promos, services] = await Promise.all([
     getDictionary(locale as Locale),
     getActivePromotions(locale),
+    getServices(locale),
   ]);
+  // Linked-service titles, for the links under each promotion.
+  const serviceTitle = new Map(
+    services.flatMap((s) => [s, ...(s.children ?? [])]).map((s) => [s.slug, s.title]),
+  );
   const p = t.promotions;
   const isTH = locale === "th";
   const bodyFont = isTH ? "var(--font-thai-body)" : "var(--font-body)";
@@ -122,6 +128,8 @@ export default async function PromotionsPage({
                       src={promo.image}
                       alt={promo.title}
                       priority={i === 0}
+                      size={promo.imageSize}
+                      mobile={promo.imageMobile}
                       enlargeLabel={p.enlarge}
                       closeLabel={t.common.close}
                       overlay={
@@ -190,15 +198,20 @@ export default async function PromotionsPage({
                           <LineIcon className="w-5 h-5" />
                           {p.ask}
                         </a>
-                        {promo.serviceSlug && (
+                        {/* One linked service: the generic label. Several:
+                            one link per service, by name. */}
+                        {promo.serviceSlugs.map((slug) => (
                           <Link
-                            href={`/${locale}/services/${promo.serviceSlug}`}
+                            key={slug}
+                            href={`/${locale}/services/${slug}`}
                             className="text-[0.88rem] text-[var(--color-accent-dark)] hover:text-[var(--color-accent)] transition-colors"
                             style={{ fontFamily: bodyFont }}
                           >
-                            {p.service}
+                            {promo.serviceSlugs.length === 1
+                              ? p.service
+                              : `${serviceTitle.get(slug) ?? slug} →`}
                           </Link>
-                        )}
+                        ))}
                       </div>
                     </div>
                   </article>

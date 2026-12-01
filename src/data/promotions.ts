@@ -29,11 +29,15 @@ import { MOCK_PROMOTIONS } from "./mock/promotions";
  */
 
 /** One promotion, both languages, as this module stores it. */
+type Sized = { url: string; width: number; height: number };
+
 type Source = {
   slug: string;
   image: string;
+  imageSize?: { width: number; height: number };
+  imageMobile?: Sized;
   textOverImage: boolean;
-  serviceSlug?: string;
+  serviceSlugs: string[];
   /** YYYY-MM-DD; "" = no start date. */
   validFrom: string;
   /** YYYY-MM-DD, inclusive. */
@@ -48,9 +52,11 @@ type Source = {
 
 type WpPromotion = {
   slug: string;
-  image: { url: string } | null;
+  image: { url: string; width?: number; height?: number } | null;
+  image_mobile: { url: string; width?: number; height?: number } | null;
   text_over_image: boolean;
-  service: number | null;
+  /** Pods relationship, REST response "id": one ID (old single field) or a list. */
+  service: number | string | (number | string)[] | null;
   valid_from: string;
   valid_until: string;
   title_th: string;
@@ -62,7 +68,7 @@ type WpPromotion = {
 };
 
 const FIELDS =
-  "slug,image,text_over_image,service,valid_from,valid_until,title_th,title_en,offer_th,offer_en,condition_th,condition_en";
+  "slug,image,image_mobile,text_over_image,service,valid_from,valid_until,title_th,title_en,offer_th,offer_en,condition_th,condition_en";
 
 const str = (v: unknown) => (typeof v === "string" ? v.trim() : "");
 /** Pods dates arrive as "YYYY-MM-DD" (empty dates as "" or "0000-00-00"). */
@@ -71,13 +77,23 @@ const day = (v: unknown) => {
   return /^\d{4}-\d{2}-\d{2}$/.test(d) && d !== "0000-00-00" ? d : "";
 };
 
+function sized(v: WpPromotion["image"]): Sized | undefined {
+  const w = Number(v?.width), h = Number(v?.height);
+  return v?.url && w > 0 && h > 0 ? { url: v.url, width: w, height: h } : undefined;
+}
+
+function ids(v: WpPromotion["service"]): number[] {
+  const list = Array.isArray(v) ? v : v ? [v] : [];
+  return list.map(Number).filter((n) => Number.isInteger(n) && n > 0);
+}
+
 const getSources = cache(async (): Promise<Source[]> => {
   if (!wpConfigured()) {
     return MOCK_PROMOTIONS.map((m) => ({
       slug: m.slug,
       image: m.image,
       textOverImage: !!m.textOverImage,
-      serviceSlug: m.serviceSlug,
+      serviceSlugs: m.serviceSlugs ?? [],
       validFrom: m.validFrom,
       validUntil: m.validUntil,
       title_th: m.title_th,
@@ -96,9 +112,13 @@ const getSources = cache(async (): Promise<Source[]> => {
     all.map(async (p) => ({
       slug: p.slug,
       image: p.image?.url ?? "",
+      imageSize: sized(p.image),
+      imageMobile: sized(p.image_mobile),
       textOverImage: !!p.text_over_image,
-      // A linked service that was deleted simply drops the link.
-      serviceSlug: p.service ? ((await getServiceSlugById(p.service)) ?? undefined) : undefined,
+      // A linked service that was deleted simply drops out.
+      serviceSlugs: (await Promise.all(ids(p.service).map(getServiceSlugById))).filter(
+        (s): s is string => !!s,
+      ),
       validFrom: day(p.valid_from),
       validUntil: day(p.valid_until),
       title_th: str(p.title_th),
@@ -132,12 +152,14 @@ function resolve(src: Source, locale: string): Promotion {
   return {
     slug: src.slug,
     image: src.image,
+    imageSize: src.imageSize,
+    imageMobile: src.imageMobile,
     title: pick(src.title_th, src.title_en),
     // The subtitle is the same name in the other language.
     subtitle: th ? src.title_en : src.title_th,
     offer: pick(src.offer_th, src.offer_en),
     condition: condition || undefined,
-    serviceSlug: src.serviceSlug,
+    serviceSlugs: src.serviceSlugs,
     textOverImage: src.textOverImage || undefined,
     validUntil: src.validUntil,
   };
@@ -158,6 +180,20 @@ export async function getActivePromotions(
         today <= p.validUntil,
     )
     .map((src) => resolve(src, locale));
+}
+
+/**
+ * The promotion for a service page: the first active one linked to this
+ * service (or its parent), else the first active one overall.
+ */
+export function pickPromotionFor(
+  promos: Promotion[],
+  slugs: (string | undefined | null)[],
+): Promotion | null {
+  const want = slugs.filter(Boolean) as string[];
+  return (
+    promos.find((p) => p.serviceSlugs.some((s) => want.includes(s))) ?? promos[0] ?? null
+  );
 }
 
 /** The first active promotion, or null — homepage PromotionsBanner. */

@@ -17,7 +17,7 @@ export type RawPromotion = {
   condition_en?: string;
   condition_th?: string;
   textOverImage?: boolean;
-  serviceSlug?: string;
+  serviceSlugs?: string[];
   validFrom: string;
   validUntil: string;
 };
@@ -35,7 +35,7 @@ export const MOCK_PROMOTIONS: RawPromotion[] = [
     offer_th: "ลด 20%",
     condition_en: "Placeholder condition: limited to the first 20 patients.",
     condition_th: "เงื่อนไขตัวอย่าง: จำกัด 20 ท่านแรก",
-    serviceSlug: "nose-thread-lift",
+    serviceSlugs: ["nose-thread-lift"],
     validFrom: "2026-09-01",
     validUntil: "2026-12-31",
   },
@@ -46,7 +46,7 @@ export const MOCK_PROMOTIONS: RawPromotion[] = [
     title_th: "โปรโมชันตัวอย่าง 02",
     offer_en: "Placeholder offer line",
     offer_th: "ข้อความข้อเสนอตัวอย่าง",
-    serviceSlug: "skin-treatments",
+    serviceSlugs: ["skin-treatments"],
     validFrom: "2026-10-01",
     validUntil: "2026-11-30",
   },

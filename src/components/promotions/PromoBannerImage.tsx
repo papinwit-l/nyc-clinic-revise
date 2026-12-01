@@ -3,13 +3,15 @@
 import { useState } from "react";
 import Image from "next/image";
 import Lightbox from "@/components/shared/Lightbox";
+import ArtDirectedImage from "@/components/shared/ArtDirectedImage";
 
 /**
  * A promotion banner that opens larger on tap — the artwork has the offer
  * baked in, and small print is hard to read at phone width.
  *
- * Always the full 16:9, never cropped. Sharp corners: promotional/structural
- * content, not patient-facing (radius policy).
+ * Never cropped. Artwork shows at its own shape (desktop or phone version);
+ * a plain photo with an overlay keeps the 16:9 frame. Sharp corners:
+ * promotional/structural content, not patient-facing (radius policy).
  */
 
 type Props = {
@@ -21,6 +23,9 @@ type Props = {
   /** Set for artwork with no offer baked in: drawn over the right side,
       matching the homepage PromotionsBanner. */
   overlay?: { title: string; offer: string; headFont: string };
+  /** Artwork size (shown at its own shape) and optional phone version. */
+  size?: { width: number; height: number };
+  mobile?: { url: string; width: number; height: number };
 };
 
 export default function PromoBannerImage({
@@ -30,11 +35,29 @@ export default function PromoBannerImage({
   enlargeLabel,
   closeLabel,
   overlay,
+  size,
+  mobile,
 }: Props) {
   const [open, setOpen] = useState(false);
 
   return (
     <>
+      {!overlay && size ? (
+        <button
+          type="button"
+          onClick={() => setOpen(true)}
+          aria-label={`${alt} — ${enlargeLabel}`}
+          className="block w-full bg-[var(--color-surface-dim)] cursor-zoom-in"
+        >
+          <ArtDirectedImage
+            desktop={{ url: src, ...size }}
+            mobile={mobile}
+            alt={alt}
+            priority={priority}
+            sizes="(max-width: 1024px) 100vw, 960px"
+          />
+        </button>
+      ) : (
       <button
         type="button"
         onClick={() => setOpen(true)}
@@ -76,6 +99,7 @@ export default function PromoBannerImage({
           </>
         )}
       </button>
+      )}
 
       <Lightbox
         open={open}
@@ -83,7 +107,10 @@ export default function PromoBannerImage({
         closeLabel={closeLabel}
         size="lg"
       >
-        <div className="relative w-full aspect-[16/9] bg-white">
+        <div
+          className="relative w-full bg-white"
+          style={{ aspectRatio: size ? `${size.width} / ${size.height}` : "16 / 9" }}
+        >
           <Image
             src={src}
             alt={alt}
